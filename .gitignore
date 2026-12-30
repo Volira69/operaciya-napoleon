@@ -1,0 +1,16 @@
+# зависимости и сборка
+node_modules/
+dist/
+.vite/
+
+# локальные секреты и окружение
+.env
+.env.*
+*.local
+
+# служебные и временные файлы
+.logs/
+screenshots/
+*.tmp
+*.log
+.DS_Store

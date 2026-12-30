@@ -1,0 +1,20 @@
+{
+  "name": "operaciya-napoleon",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Кооп-платформер вдвоём за одним компьютером или онлайн по ссылке: двое несут хрупкий торт «Наполеон» к финишу.",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "vite": "^8.4.6"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0"
+  }
+}

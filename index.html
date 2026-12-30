@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2b1737" />
+    <meta
+      name="description"
+      content="Операция «Наполеон» — кооп-платформер на одном компьютере или онлайн по ссылке: десять уровней, карта кампании и звёзды за целостность торта."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='10' y='26' width='44' height='30' rx='7' fill='%23e9a552' stroke='%2334203f' stroke-width='5'/%3E%3Crect x='10' y='22' width='44' height='13' rx='6.5' fill='%23fff6e8' stroke='%2334203f' stroke-width='5'/%3E%3Ccircle cx='32' cy='16' r='8' fill='%23ff4d62' stroke='%2334203f' stroke-width='5'/%3E%3Ccircle cx='24' cy='41' r='3' fill='%2334203f'/%3E%3Ccircle cx='40' cy='41' r='3' fill='%2334203f'/%3E%3C/svg%3E"
+    />
+    <title>Операция «Наполеон» — кооп-платформер</title>
+  </head>
+  <body>
+    <main class="app">
+      <section class="stage" id="stage" aria-label="Игра «Операция Наполеон»">
+        <canvas id="game" width="1280" height="720" aria-label="Игровое поле"></canvas>
+
+        <div class="hud" id="hud">
+          <div class="hud-card hud-title">
+            <span class="logo-cake" aria-hidden="true"></span>
+            <div>
+              <strong>ОПЕРАЦИЯ «НАПОЛЕОН»</strong>
+              <small>кооп-платформер · один компьютер или онлайн</small>
+              <span class="hud-level" id="hud-level">Уровень 1/3 · Сладкий маршрут</span>
+            </div>
+          </div>
+
+          <div class="hud-card hud-integrity">
+            <div class="integrity-head">
+              <span>Целостность торта</span>
+              <b id="integrity-value">100%</b>
+            </div>
+            <div
+              class="integrity-bar"
+              id="integrity-bar"
+              role="progressbar"
+              aria-label="Целостность торта"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="100"
+            >
+              <div class="integrity-fill" id="integrity-fill"></div>
+              <div class="integrity-shine"></div>
+            </div>
+            <small id="integrity-note">Цел как новенький</small>
+          </div>
+
+          <div class="hud-right">
+            <div class="hud-card hud-stat">
+              <small>Время</small>
+              <b id="timer">00:00.0</b>
+            </div>
+            <div class="hud-card hud-stat hud-stage">
+              <small>Этап</small>
+              <b id="stage-count">1/8</b>
+            </div>
+            <button class="hud-btn" id="sound-btn" type="button" aria-pressed="true">
+              Звук: вкл
+            </button>
+            <button class="hud-btn" id="restart-btn" type="button">
+              Заново <kbd>R</kbd>
+            </button>
+          </div>
+        </div>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+        <div class="controls" aria-label="Подсказки по управлению">
+          <div class="control-card p1">
+            <span class="player-pill">Игрок 1 · Бублик</span>
+            <span><kbd>A</kbd><kbd>D</kbd> идти</span>
+            <span><kbd>W</kbd>/<kbd>Пробел</kbd> прыжок</span>
+            <span><kbd>S</kbd> взяться / отпустить</span>
+            <span><kbd>E</kbd> крюк</span>
+          </div>
+          <div class="control-card p2">
+            <span class="player-pill">Игрок 2 · Плюшка</span>
+            <span><kbd>←</kbd><kbd>→</kbd> идти</span>
+            <span><kbd>↑</kbd> прыжок</span>
+            <span><kbd>↓</kbd> взяться / отпустить</span>
+            <span><kbd>Пр. Shift</kbd> крюк</span>
+          </div>
+        </div>
+
+        <div class="overlay is-visible" id="overlay-menu" data-overlay="menu" aria-hidden="false">
+          <div class="overlay-card menu-card">
+            <div class="eyebrow">Срочная доставка · 2 игрока · один компьютер или онлайн</div>
+            <h1>Операция<br /><span>«Наполеон»</span></h1>
+            <p class="lead">
+              Гигантский торт сам себя не донесёт. Возьмитесь за верёвки вдвоём, пройдите
+              плиты, пропасти, крюк и шипы — и доставьте его к финишу целым.
+            </p>
+            <div class="rule-grid">
+              <div>
+                <b>1</b>
+                <span>Встаньте по бокам торта и нажмите <kbd>S</kbd> и <kbd>↓</kbd>.</span>
+              </div>
+              <div>
+                <b>2</b>
+                <span>Расходитесь в стороны или прыгайте вместе, чтобы поднять груз.</span>
+              </div>
+              <div>
+                <b>3</b>
+                <span>Держите равновесие: тряска, удары и падения уменьшают целостность.</span>
+              </div>
+            </div>
+            <p class="menu-current" id="menu-current">Уровень 1 из 3 · Сладкий маршрут</p>
+            <div class="menu-actions menu-actions-wrap mode-actions">
+              <button class="btn btn-primary" id="start-btn" type="button">
+                Играть вместе за одним компьютером <kbd>Enter</kbd>
+              </button>
+              <button class="btn btn-online" id="mode-online-btn" type="button">
+                Играть онлайн по ссылке
+              </button>
+            </div>
+            <div class="menu-actions menu-actions-wrap">
+              <button class="btn btn-ghost" id="menu-map-btn" type="button">
+                Карта уровней
+              </button>
+            </div>
+            <p class="small-note">
+              «Играть вместе за одним компьютером» — двое за одной клавиатурой (WASD и стрелки).
+              «Играть онлайн по ссылке» создаст комнату и ссылку-приглашение для друга.
+              Карта — <kbd>Esc</kbd> · перезапуск — <kbd>R</kbd> · звук — <kbd>M</kbd>.
+              Звёзды: 3 — целостность от 85%, 2 — от 60%, 1 — за доставленный торт.
+            </p>
+          </div>
+        </div>
+
+        <div class="overlay" id="overlay-win" data-overlay="won" aria-hidden="true">
+          <div class="overlay-card win-card">
+            <div class="eyebrow" id="win-level">Уровень 1 · Сладкий маршрут</div>
+            <h2>Торт доставлен!</h2>
+            <div class="stars win-stars" id="win-stars" role="img" aria-label="Звёзды за прохождение"></div>
+            <p class="lead" id="win-rating">Кондитеры в восторге.</p>
+            <div class="result-grid">
+              <div><small>Время</small><b id="win-time">00:00.0</b></div>
+              <div><small>Целостность</small><b id="win-integrity">100%</b></div>
+              <div><small>Этапов пройдено</small><b id="win-stage">8/8</b></div>
+            </div>
+            <p class="unlock-note" id="win-unlock" hidden></p>
+            <p class="small-note online-note" id="win-online-note" hidden></p>
+            <div class="menu-actions menu-actions-wrap">
+              <button class="btn btn-primary" id="win-next-btn" type="button">
+                Следующий уровень <kbd>Enter</kbd>
+              </button>
+              <button class="btn btn-secondary" id="win-map-btn" type="button">
+                Карта уровней
+              </button>
+              <button class="btn btn-ghost" id="win-btn" type="button">
+                Играть снова <kbd>R</kbd>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="overlay" id="overlay-lose" data-overlay="lost" aria-hidden="true">
+          <div class="overlay-card lose-card">
+            <div class="eyebrow" id="lose-level">Уровень 1 · Сладкий маршрут</div>
+            <h2>Торт разбит!</h2>
+            <p class="lead" id="lose-reason">«Наполеон» не пережил этот рейс.</p>
+            <div class="result-grid">
+              <div><small>Время в пути</small><b id="lose-time">00:00.0</b></div>
+              <div><small>Целостность</small><b>0%</b></div>
+              <div><small>Этап</small><b id="lose-stage">1/8</b></div>
+            </div>
+            <div class="menu-actions menu-actions-wrap">
+              <button class="btn btn-primary" id="lose-btn" type="button">
+                Попробовать снова <kbd>R</kbd>
+              </button>
+              <button class="btn btn-secondary" id="lose-map-btn" type="button">
+                Карта уровней
+              </button>
+            </div>
+            <p class="small-note">Подсказка: не прыгайте в одиночку, когда верёвка натянута.</p>
+            <p class="small-note online-note" id="lose-online-note" hidden></p>
+          </div>
+        </div>
+
+        <div class="overlay map-overlay" id="overlay-map" data-overlay="map" aria-hidden="true">
+          <div class="overlay-card map-card">
+            <div class="map-head">
+              <div>
+                <div class="eyebrow">Кампания · 10 уровней</div>
+                <h2>Карта уровней</h2>
+                <p class="lead map-lead" id="map-lead">
+                  Проходите уровни по порядку и собирайте звёзды. Следующий уровень
+                  открывается после первого прохождения предыдущего.
+                </p>
+              </div>
+              <div class="map-total" id="map-total">0 / 30 ★</div>
+            </div>
+            <div class="map-grid" id="map-grid"></div>
+            <div class="map-legend">
+              <span><b>3 звезды</b> — целостность от 85%</span>
+              <span><b>2 звезды</b> — от 60%</span>
+              <span><b>1 звезда</b> — торт доставлен</span>
+            </div>
+            <div class="map-actions">
+              <button class="btn btn-primary" id="map-close-btn" type="button">
+                В меню <kbd>Esc</kbd>
+              </button>
+              <button class="btn btn-ghost" id="map-reset-btn" type="button">
+                Сбросить прогресс
+              </button>
+            </div>
+            <p class="small-note" id="map-note">
+              Лучший результат каждого уровня сохраняется в браузере. Сброс прогресса
+              закрывает все уровни, кроме первого.
+            </p>
+          </div>
+        </div>
+
+        <div class="overlay room-overlay" id="overlay-room" data-overlay="room" aria-hidden="true">
+          <div class="overlay-card room-card">
+            <div class="room-head">
+              <div>
+                <div class="eyebrow" id="room-eyebrow">Онлайн-кооператив · комната</div>
+                <h2 id="room-title">Комната создана</h2>
+                <p class="lead room-lead" id="room-lead">
+                  Отправьте другу ссылку-приглашение. Он открывает её на своём компьютере — и сразу
+                  попадает в эту комнату.
+                </p>
+              </div>
+              <span class="conn-pill" id="room-conn"><span class="conn-dot" aria-hidden="true"></span><span id="room-conn-text">Подключение…</span></span>
+            </div>
+
+            <div class="invite-box" id="room-invite">
+              <label for="room-link">Ссылка-приглашение</label>
+              <div class="invite-row">
+                <input id="room-link" class="invite-input" type="text" readonly aria-label="Ссылка-приглашение" />
+                <button class="btn btn-primary btn-copy" id="room-copy-btn" type="button">Копировать ссылку</button>
+              </div>
+              <p class="invite-hint" id="room-copy-hint">
+                Коды вводить не нужно, регистрация не нужна. Друг просто открывает ссылку.
+              </p>
+            </div>
+
+            <div class="room-status" role="status" aria-live="polite">
+              <span class="room-dot" id="room-dot" aria-hidden="true"></span>
+              <span id="room-status-text">Подключение к серверу…</span>
+            </div>
+
+            <div class="room-level">
+              <span>Уровень: <b id="room-level-name">—</b></span>
+              <span class="room-roles" id="room-roles">Вы — игрок 1 (Бублик, клавиши WASD). Друг — игрок 2 (Плюшка, стрелки).</span>
+            </div>
+
+            <div class="menu-actions menu-actions-wrap room-actions">
+              <button class="btn btn-secondary" id="room-map-btn" type="button">Карта уровней</button>
+              <button class="btn btn-primary" id="room-start-btn" type="button">Начать игру</button>
+              <button class="btn btn-secondary" id="room-new-btn" type="button">Создать новую комнату</button>
+              <button class="btn btn-ghost" id="room-leave-btn" type="button">Выйти в меню</button>
+            </div>
+
+            <p class="small-note">
+              Игрок 1 (создатель комнаты): <kbd>A</kbd><kbd>D</kbd> — идти, <kbd>W</kbd>/<kbd>Пробел</kbd> —
+              прыжок, <kbd>S</kbd> — взяться за верёвку, <kbd>E</kbd> — крюк. Игрок 2 (по ссылке):
+              <kbd>←</kbd><kbd>→</kbd> — идти, <kbd>↑</kbd> — прыжок, <kbd>↓</kbd> — взяться,
+              <kbd>Правый Shift</kbd> — крюк. <kbd>R</kbd> — перезапуск у любого игрока.
+              <kbd>Esc</kbd> у создателя — вернуться в комнату.
+            </p>
+          </div>
+        </div>
+
+        <div class="overlay net-overlay" id="overlay-net" data-overlay="net" aria-hidden="true">
+          <div class="overlay-card net-card">
+            <div class="eyebrow">Онлайн-игра · связь</div>
+            <h2 id="net-title">Связь потеряна</h2>
+            <p class="lead" id="net-lead">Переподключаемся к комнате…</p>
+            <div class="net-spinner" id="net-spinner" aria-hidden="true"></div>
+            <div class="menu-actions menu-actions-wrap">
+              <button class="btn btn-primary" id="net-retry-btn" type="button">Переподключиться сейчас</button>
+              <button class="btn btn-secondary" id="net-new-btn" type="button">Создать новую комнату</button>
+              <button class="btn btn-ghost" id="net-leave-btn" type="button">Выйти в меню</button>
+            </div>
+            <p class="small-note" id="net-note">
+              Комната остаётся той же: после восстановления связи игра продолжится с текущего места.
+              Если создатель закрыл комнату, можно создать новую.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <p class="footnote">
+        Десять уровней · карта с выбором · звёзды за целостность торта · один компьютер или онлайн по
+        ссылке
+      </p>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
